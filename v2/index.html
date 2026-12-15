@@ -5,116 +5,139 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>卒業おめでとう</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 照れと淡白さ。書いては消す迷いが、そのまま本人らしさになる
-   IDEA: スマホのメモ帳。誰かがいま打っている画面を横から見ている
-   PICTURE: 白い紙面に一行ずつ増える文字と、点滅するカーソル
-   COLOUR and TYPE: 白と墨。色は選択範囲の淡い朱だけ
-   LAYOUT: 細い上部バー、本文、下に文字数。一画面で完結 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151413);--ink:light-dark(#1b1a18,#ecebe7);--sub:light-dark(#8a867e,#8f8b82);--rule:light-dark(#ecebe7,#2a2826);--sel:light-dark(#f6d3cc,#5a2c25)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: 淡白。一瞬だけ本音が出て、すぐ引っ込める
+   IDEA: パソコンのメモ帳。担任がいま打っている画面をそのまま見せる
+   PICTURE: タイトルバー・メニュー・白い編集領域・ステータスバーの一枚窓
+   COLOUR and TYPE: OSの灰色と白。選択範囲だけ青。本文はBIZ UDゴシック
+   LAYOUT: 窓が画面いっぱい。下のステータスバーに行・列と文字数 */
+:root{color-scheme:light;--desk:#dfe3e8;--chrome:#f3f3f3;--line:#d6d6d6;--ink:#1a1a1a;--sub:#5f5f5f;--sel:#cce4f7}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.95 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--desk);color:var(--ink);font:14px/1.5 "Segoe UI","Yu Gothic UI","Hiragino Sans",system-ui,sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer}
-button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule)}
-.bar .in{max-width:600px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--sub)}
-.bar b{font-weight:700;color:var(--ink);font-size:14px}
-.page{max-width:600px;margin:0 auto;padding:28px 20px 120px;min-height:calc(100vh - 48px)}
-#doc{white-space:pre-wrap;word-break:break-word;margin:0;min-height:12em}
+.win{position:fixed;inset:clamp(0px,3vw,32px);max-width:880px;margin:0 auto;display:flex;flex-direction:column;background:#fff;border:1px solid #c4c4c4;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.18);overflow:hidden}
+@media(max-width:600px){.win{inset:0;border-radius:0;border:0}}
+.title{display:flex;align-items:center;height:36px;background:var(--chrome);border-bottom:1px solid var(--line);padding-left:12px;font-size:12.5px;color:#222}
+.title .ico{width:14px;height:16px;margin-right:9px;flex:none}
+.title .name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtn{width:44px;height:36px;display:grid;place-items:center;color:#333}
+.menu{display:flex;gap:2px;height:30px;align-items:center;padding:0 6px;background:#fff;border-bottom:1px solid var(--line);font-size:13px;color:#222;overflow-x:auto;white-space:nowrap}
+.menu span{padding:3px 9px;border-radius:4px}
+</style>
+<div class="win">
+  <div class="title">
+    <svg class="ico" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h9l3 3v11H1z" fill="#fff" stroke="#6b7a8c"/><path d="M3.5 6h7M3.5 8.5h7M3.5 11h5" stroke="#8aa0b8"/></svg>
+    <span class="name" id="tname">*卒業生へ.txt - メモ帳</span>
+    <span class="wbtn" aria-hidden="true"><svg width="10" height="10"><path d="M0 5h10" stroke="#333"/></svg></span>
+    <span class="wbtn" aria-hidden="true"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#333"/></svg></span>
+    <span class="wbtn" aria-hidden="true"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="#333"/></svg></span>
+  </div>
+  <div class="menu" aria-hidden="true"><span>ファイル</span><span>編集</span><span>書式</span><span>表示</span><span>ヘルプ</span></div>
+
+<style>
+.edit{flex:1;overflow:auto;padding:14px 16px 24px;font:17px/1.85 "BIZ UDGothic","MS Gothic",monospace;color:var(--ink)}
+#doc{margin:0;white-space:pre-wrap;word-break:break-all}
 #doc .sel{background:var(--sel)}
-.caret{display:inline-block;width:2px;height:1.15em;background:var(--ink);vertical-align:-.2em;margin-left:1px;animation:blink 1s steps(1) infinite}
+.caret{display:inline-block;width:1.5px;height:1.2em;background:#000;vertical-align:-.22em;margin-right:-1.5px;animation:blink 1.06s steps(1) infinite}
 .caret.busy{animation:none}
 @keyframes blink{50%{opacity:0}}
-.sign{margin:44px 0 0;color:var(--sub);font-size:15px;opacity:0;transition:opacity .8s}
-.end{margin-top:56px;text-align:center;opacity:0;transition:opacity .8s;pointer-events:none}
-.on{opacity:1;pointer-events:auto}
-.btn{min-height:44px;padding:0 18px;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--sub);font-size:14px}
-.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--rule)}
-.foot .in{max-width:600px;margin:0 auto;padding:8px 12px 8px 20px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
-.skip{min-height:40px;padding:0 14px;border:0;background:transparent;color:var(--sub);font-size:13px}
+.status{display:flex;align-items:center;height:30px;border-top:1px solid var(--line);background:var(--chrome);font-size:12px;color:var(--sub);white-space:nowrap}
+.status span{padding:0 14px;border-left:1px solid var(--line)}
+.status span:first-child{border-left:0;flex:1}
+@media(max-width:600px){.status .hide-s{display:none}}
+.sbtn{height:30px;padding:0 14px;border:0;border-left:1px solid var(--line);background:transparent;color:#0067c0;font-size:12px}
 </style>
-<header class="bar"><div class="in"><b>卒業生へ</b><span>３年４組担任　青松政宏</span></div></header>
-<main class="page">
-  <p id="doc" aria-live="off"></p>
-  <p class="sign" id="sign">３年４組担任　青松政宏</p>
-  <div class="end" id="end"><button class="btn" id="again" type="button">もう一度初めから見る</button></div>
-</main>
-<footer class="foot"><div class="in"><span id="count">0文字</span><button class="skip" id="skip" type="button">とばす</button></div></footer>
+  <div class="edit" id="edit"><p id="doc"></p></div>
+  <div class="status">
+    <span id="pos">行 1、列 1</span>
+    <span id="cnt">0 文字</span>
+    <span class="hide-s">100%</span>
+    <span class="hide-s">UTF-8</span>
+    <button class="sbtn" id="btn" type="button">とばす</button>
+  </div>
+</div>
 
 <script>
 {
-/* 台本：T=打つ, W=待つ, D=1文字ずつ消す, S=範囲選択して一気に消す */
-const T = s => ({t:'type', s}), W = ms => ({t:'wait', ms}), D = n => ({t:'del', n}), S = n => ({t:'sel', n});
-const HOT = '\n入学式の日、少し緊張した顔で座っていた皆さんが、今ではこんなにも立派になって、私は担任として本当に誇らしく思います。\nこれから先、どんなに辛いことがあっても、自分を信じて、夢に向かって全力で走り続けてください！！\n皆さんならきっとできる！！';
-const LINE2 = 'この３年間、本当にいろいろなことがありました。';
+/* 台本 T:カーソル位置に打つ  W:待つ  B:BackSpace  L:カーソルを左へ  E:文末へ  S:範囲選択して消す  SAVE:保存 */
+const T=(s,sp)=>({t:'type',s,sp}), W=ms=>({t:'wait',ms}), B=(n,sp)=>({t:'bs',n,sp}), L=n=>({t:'left',n}), E=()=>({t:'end'}), S=n=>({t:'sel',n}), SAVE={t:'save'};
+const SAD = 'この３年間を振り返ると、正直に言って、少しさみしいです。\n四月になって、誰もいないこの教室に来ることを想像すると、';
 const script = [
-  W(700),
+  W(600),
   T('３年４組のみなさんへ\n\n'), W(500),
-  T('卒業おめどう'), W(700), D(2), W(250), T('でとう。\n'), W(600),
-  T(LINE2), W(900),
-  T(HOT), W(1600),
-  S(HOT.length), W(1100),
-  D(LINE2.length), W(900),
-  T('そう言われた回数文'), W(600), D(1), W(200), T('分だけ、周りに感謝を伝えてください。\n'), W(500),
-  T('３年間楽しっかた'), W(700), D(3), W(250), T('かったです。\n'), W(400),
-  T('ありがとうございました。'), W(900)
+  T(SAD, 'slow'), W(2200),
+  S(SAD.length), W(1000),
+  T('それなりに楽しかったです。\n'), W(350),
+  T('卒業おめでとう。\n'), W(250),
+  T('毎朝の出席確認からも、ようやく解法されます。\n'), W(250),
+  T('お元気で。'), W(1100),
+  L(11), W(500), B(1,'slow'), W(300), T('放','slow'), W(600),
+  E(), W(900),
+  SAVE, W(200)
 ];
-const FINAL = '３年４組のみなさんへ\n\n卒業おめでとう。\nそう言われた回数分だけ、周りに感謝を伝えてください。\n３年間楽しかったです。\nありがとうございました。';
+const FINAL = '３年４組のみなさんへ\n\nそれなりに楽しかったです。\n卒業おめでとう。\n毎朝の出席確認からも、ようやく解放されます。\nお元気で。';
 
-const docEl = document.getElementById('doc'), countEl = document.getElementById('count');
-const sign = document.getElementById('sign'), end = document.getElementById('end');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let doc = '', selFrom = -1, busy = false, run = 0;
+const docEl=document.getElementById('doc'), posEl=document.getElementById('pos'), cntEl=document.getElementById('cnt');
+const tname=document.getElementById('tname'), btn=document.getElementById('btn'), edit=document.getElementById('edit');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let doc='', cur=0, selA=-1, busy=false, run=0, done=false;
 
 function render(){
-  docEl.textContent = '';
-  const head = selFrom < 0 ? doc : doc.slice(0, selFrom);
-  docEl.append(document.createTextNode(head));
-  if(selFrom >= 0){ const s = document.createElement('span'); s.className = 'sel'; s.textContent = doc.slice(selFrom); docEl.append(s); }
-  const c = document.createElement('span'); c.className = 'caret' + (busy ? ' busy' : ''); docEl.append(c);
-  countEl.textContent = doc.replace(/\n/g,'').length + '文字';
+  docEl.textContent='';
+  const add=(txt,cls)=>{ if(!txt) return; if(cls){ const s=document.createElement('span'); s.className=cls; s.textContent=txt; docEl.append(s);} else docEl.append(document.createTextNode(txt)); };
+  const caret=document.createElement('span'); caret.className='caret'+(busy?' busy':'');
+  if(selA>=0){ add(doc.slice(0,selA)); add(doc.slice(selA),'sel'); docEl.append(caret); }
+  else { add(doc.slice(0,cur)); docEl.append(caret); add(doc.slice(cur)); }
+  const before=doc.slice(0,cur).split('\n');
+  posEl.textContent=`行 ${before.length}、列 ${before[before.length-1].length+1}`;
+  cntEl.textContent=`${doc.replace(/\n/g,'').length} 文字`;
 }
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const jitter = ch => /[、。！\n]/.test(ch) ? 170 + Math.random()*140 : 65 + Math.random()*75;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const speed=(ch,sp)=> sp==='slow' ? (/[、。\n]/.test(ch)?380+Math.random()*300:110+Math.random()*90)
+                                  : (/[、。\n]/.test(ch)?110+Math.random()*70:32+Math.random()*30);
 
 async function play(){
-  const id = ++run;
-  doc = ''; selFrom = -1; busy = false;
-  sign.classList.remove('on'); end.classList.remove('on');
+  const id=++run; done=false;
+  doc=''; cur=0; selA=-1; busy=false;
+  tname.textContent='*卒業生へ.txt - メモ帳'; btn.textContent='とばす';
   render();
   if(reduce){ finish(); return; }
   for(const op of script){
-    if(id !== run) return;
-    if(op.t === 'wait'){ busy = false; render(); await sleep(op.ms); continue; }
-    busy = true;
-    if(op.t === 'type'){
-      for(const ch of op.s){ if(id !== run) return; doc += ch; render(); await sleep(jitter(ch)); }
-    } else if(op.t === 'del'){
-      for(let i=0;i<op.n;i++){ if(id !== run) return; doc = doc.slice(0,-1); render(); await sleep(55); }
-    } else if(op.t === 'sel'){
-      busy = false; selFrom = doc.length - op.n; render(); await sleep(900);
-      if(id !== run) return;
-      doc = doc.slice(0, selFrom); selFrom = -1; render();
+    if(id!==run) return;
+    if(op.t==='wait'){ busy=false; render(); await sleep(op.ms); continue; }
+    busy=true;
+    if(op.t==='type'){
+      for(const ch of op.s){ if(id!==run) return; doc=doc.slice(0,cur)+ch+doc.slice(cur); cur++; render(); await sleep(speed(ch,op.sp)); }
+    }else if(op.t==='bs'){
+      for(let i=0;i<op.n;i++){ if(id!==run) return; doc=doc.slice(0,cur-1)+doc.slice(cur); cur--; render(); await sleep(op.sp==='slow'?260:45); }
+    }else if(op.t==='left'){
+      for(let i=0;i<op.n;i++){ if(id!==run) return; cur--; render(); await sleep(150); }
+    }else if(op.t==='end'){
+      while(cur<doc.length){ if(id!==run) return; cur++; render(); await sleep(70); }
+    }else if(op.t==='sel'){
+      busy=false; selA=doc.length-op.n; render(); await sleep(900); if(id!==run) return;
+      doc=doc.slice(0,selA); cur=doc.length; selA=-1; render();
+    }else if(op.t==='save'){
+      tname.textContent='卒業生へ.txt - メモ帳';
     }
   }
-  if(id === run) finish();
+  if(id===run) finish();
 }
 function finish(){
-  run++; doc = FINAL; selFrom = -1; busy = false; render();
-  setTimeout(() => sign.classList.add('on'), reduce ? 0 : 500);
-  setTimeout(() => end.classList.add('on'), reduce ? 0 : 1300);
+  run++; done=true; doc=FINAL; cur=doc.length; selA=-1; busy=false;
+  tname.textContent='卒業生へ.txt - メモ帳'; btn.textContent='もう一度初めから見る';
+  render();
 }
-document.getElementById('skip').addEventListener('click', finish);
-document.getElementById('again').addEventListener('click', () => { window.scrollTo(0,0); play(); });
+btn.addEventListener('click',()=>{ if(done) play(); else finish(); });
 play();
 }
 </script>
