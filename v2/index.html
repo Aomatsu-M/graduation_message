@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>卒業おめでとう</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 淡白。一瞬だけ本音が出て、すぐ引っ込める
    IDEA: パソコンのメモ帳。担任がいま打っている画面をそのまま見せる
@@ -24,6 +24,36 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 <body>
 
 <style>
+.desk{position:fixed;inset:0;overflow-y:auto;visibility:hidden;opacity:0;transition:opacity .6s .15s}
+.desk.open{visibility:visible;opacity:1}
+.letter{max-width:600px;margin:0 auto;padding:clamp(120px,16vh,150px) 24px 96px;font:500 17px/2.05 "Shippori Mincho",serif;color:#24272b}
+.letter p{margin:0 0 1.2em}
+.letter .gap{margin-bottom:2.4em}
+.letter .last{margin-top:2.2em;font-weight:700;font-size:19px}
+.dicon{position:absolute;top:14px;left:12px;width:84px;padding:6px 4px;border:1px solid transparent;border-radius:4px;background:transparent;color:#1f2328;font-size:12px;line-height:1.35;text-align:center}
+.dicon:hover,.dicon:focus-visible{background:rgba(255,255,255,.45);border-color:rgba(0,103,192,.35);outline:none}
+.dicon svg{display:block;margin:0 auto 4px}
+.win{transition:opacity .16s,transform .16s}
+.win.closed{opacity:0;transform:scale(.96);pointer-events:none}
+.wbtn.x{cursor:default}
+.wbtn.x:hover{background:#c42b1c}
+.wbtn.x:hover path{stroke:#fff}
+</style>
+<div class="desk" id="desk">
+  <button class="dicon" id="dicon" type="button"><svg width="34" height="40" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h9l3 3v11H1z" fill="#fff" stroke="#6b7a8c" stroke-width=".7"/><path d="M3.5 6h7M3.5 8.5h7M3.5 11h5" stroke="#8aa0b8" stroke-width=".7"/></svg>卒業生へ.txt</button>
+  <div class="letter">
+    <p>この文章は生成AIを用いずに書いています。</p>
+    <p>こんな書き出しに安心感を覚えるような、なんとも不思議な時代になりました。</p>
+    <p class="gap">とはいっても、私がこんな方法でみんなに会報を届けているのも、生成AIの力を借りているからなのですが。</p>
+    <p>そういえば先週、自宅のレンジで容器を温めすぎて、容器のふたが歪んでしまいました。今もうまく閉まりません。でも、おかげで冷蔵庫で、同じ色のタッパーでも中身が区別できるようになりました。</p>
+    <p>何の話でしたっけ。そう、消せない文章の話です。たかが27歳の私が言うのもなんですが、人生もたぶん同じです。</p>
+    <p>「いい国」が「いい箱」になったのも、過去が変わったわけではありません。何をもって幕府の成立とするか、その解釈が変わったのです。起きたことは消せません。でも、それが何だったのかは、その後の行動と解釈で決まります。</p>
+    <p>歪んだふたが目印になったように、皆さんの三年間の意味も、これから、自分が捉えたいように、都合よく捉え直していけば良いのではないでしょうか。</p>
+    <p class="last">卒業おめでとう。</p>
+  </div>
+</div>
+
+<style>
 .win{position:fixed;inset:clamp(0px,3vw,32px);max-width:880px;margin:0 auto;display:flex;flex-direction:column;background:#fff;border:1px solid #c4c4c4;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.18);overflow:hidden}
 @media(max-width:600px){.win{inset:0;border-radius:0;border:0}}
 .title{display:flex;align-items:center;height:36px;background:var(--chrome);border-bottom:1px solid var(--line);padding-left:12px;font-size:12.5px;color:#222}
@@ -33,13 +63,13 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 .menu{display:flex;gap:2px;height:30px;align-items:center;padding:0 6px;background:#fff;border-bottom:1px solid var(--line);font-size:13px;color:#222;overflow-x:auto;white-space:nowrap}
 .menu span{padding:3px 9px;border-radius:4px}
 </style>
-<div class="win">
+<div class="win" id="win">
   <div class="title">
     <svg class="ico" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h9l3 3v11H1z" fill="#fff" stroke="#6b7a8c"/><path d="M3.5 6h7M3.5 8.5h7M3.5 11h5" stroke="#8aa0b8"/></svg>
     <span class="name" id="tname">*卒業生へ.txt - メモ帳</span>
     <span class="wbtn" aria-hidden="true"><svg width="10" height="10"><path d="M0 5h10" stroke="#333"/></svg></span>
     <span class="wbtn" aria-hidden="true"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#333"/></svg></span>
-    <span class="wbtn" aria-hidden="true"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="#333"/></svg></span>
+    <span class="wbtn x" id="xbtn" role="button" aria-label="閉じる"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="#333"/></svg></span>
   </div>
   <div class="menu" aria-hidden="true"><span>ファイル</span><span>編集</span><span>書式</span><span>表示</span><span>ヘルプ</span></div>
 
@@ -138,6 +168,9 @@ function finish(){
   render();
 }
 btn.addEventListener('click',()=>{ if(done) play(); else finish(); });
+const win=document.getElementById('win'), desk=document.getElementById('desk');
+document.getElementById('xbtn').addEventListener('click',()=>{ run++; win.classList.add('closed'); desk.classList.add('open'); desk.scrollTop=0; });
+document.getElementById('dicon').addEventListener('click',()=>{ desk.classList.remove('open'); win.classList.remove('closed'); play(); });
 play();
 }
 </script>
