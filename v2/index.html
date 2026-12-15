@@ -73,7 +73,7 @@ const T=(s,sp)=>({t:'type',s,sp}), W=ms=>({t:'wait',ms}), B=(n,sp)=>({t:'bs',n,s
 const SAD = 'この３年間を振り返ると、正直に言って、少しさみしいです。\n四月になって、誰もいないこの教室に来ることを想像すると、';
 const script = [
   W(600),
-  T('３年４組のみなさんへ\n\n'), W(500),
+  T('卒業生の皆さんへ\n\n'), W(500),
   T(SAD, 'slow'), W(2200),
   S(SAD.length), W(1000),
   T('それなりに楽しかったです。\n'), W(350),
@@ -81,9 +81,10 @@ const script = [
   T('たまになら、遊びに着てもいいですよ。'), W(1100),
   L(8), W(500), B(1,'slow'), W(300), T('来','slow'), W(600),
   E(), W(900),
+  T('\n\n\n１０７\n２０２\n３０４担任　青松政宏'), W(800),
   SAVE, W(200)
 ];
-const FINAL = '３年４組のみなさんへ\n\nそれなりに楽しかったです。\n卒業おめでとう。\nたまになら、遊びに来てもいいですよ。';
+const FINAL = '卒業生の皆さんへ\n\nそれなりに楽しかったです。\n卒業おめでとう。\nたまになら、遊びに来てもいいですよ。\n\n\n１０７\n２０２\n３０４担任　青松政宏';
 
 const docEl=document.getElementById('doc'), posEl=document.getElementById('pos'), cntEl=document.getElementById('cnt');
 const tname=document.getElementById('tname'), btn=document.getElementById('btn'), edit=document.getElementById('edit');
