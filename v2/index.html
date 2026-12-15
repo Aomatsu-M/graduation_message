@@ -69,19 +69,19 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 <script>
 {
 /* 台本 T:カーソル位置に打つ  W:待つ  B:BackSpace  L:カーソルを左へ  E:文末へ  S:範囲選択して消す  SAVE:保存 */
-const T=(s,sp)=>({t:'type',s,sp}), W=ms=>({t:'wait',ms}), B=(n,sp)=>({t:'bs',n,sp}), L=n=>({t:'left',n}), E=()=>({t:'end'}), S=n=>({t:'sel',n}), SAVE={t:'save'};
+const T=(s,sp,f=1)=>({t:'type',s,sp,f}), W=ms=>({t:'wait',ms}), B=(n,sp,f=1)=>({t:'bs',n,sp,f}), L=(n,f=1)=>({t:'left',n,f}), E=(f=1)=>({t:'end',f}), S=n=>({t:'sel',n}), SAVE={t:'save'};
 const SAD = 'この３年間を振り返ると、正直に言って、少しさみしいです。\n四月になって、誰もいないこの教室に来ることを想像すると、';
 const script = [
   W(600),
   T('卒業生の皆さんへ\n\n'), W(500),
-  T(SAD, 'slow'), W(2200),
+  T(SAD,'slow',1.1), W(2200),
   S(SAD.length), W(1000),
-  T('それなりに楽しかったです。\n'), W(350),
-  T('卒業おめでとう。\n'), W(250),
-  T('たまになら、遊びに着てもいいですよ。'), W(1100),
-  L(8), W(500), B(1,'slow'), W(300), T('来','slow'), W(600),
-  E(), W(900),
-  T('\n\n\n１０７\n２０２\n３０４担任　青松政宏'), W(800),
+  T('それなりに楽しかったです。\n','',1.1), W(350),
+  T('卒業おめでとう。\n','',1.1), W(250),
+  T('たまになら、遊びに着てもいいですよ。','',1.1), W(1100),
+  L(8,1.2), W(500), B(1,'slow',1.2), W(300), T('来','slow',1.2), W(600),
+  E(1.2), W(900),
+  T('\n\n\n１０７\n２０２\n３０４担任　青松政宏','',0.8), W(800),
   SAVE, W(200)
 ];
 const FINAL = '卒業生の皆さんへ\n\nそれなりに楽しかったです。\n卒業おめでとう。\nたまになら、遊びに来てもいいですよ。\n\n\n１０７\n２０２\n３０４担任　青松政宏';
@@ -116,13 +116,13 @@ async function play(){
     if(op.t==='wait'){ busy=false; render(); await sleep(op.ms); continue; }
     busy=true;
     if(op.t==='type'){
-      for(const ch of op.s){ if(id!==run) return; doc=doc.slice(0,cur)+ch+doc.slice(cur); cur++; render(); await sleep(speed(ch,op.sp)); }
+      for(const ch of op.s){ if(id!==run) return; doc=doc.slice(0,cur)+ch+doc.slice(cur); cur++; render(); await sleep(speed(ch,op.sp)/op.f); }
     }else if(op.t==='bs'){
-      for(let i=0;i<op.n;i++){ if(id!==run) return; doc=doc.slice(0,cur-1)+doc.slice(cur); cur--; render(); await sleep(op.sp==='slow'?260:45); }
+      for(let i=0;i<op.n;i++){ if(id!==run) return; doc=doc.slice(0,cur-1)+doc.slice(cur); cur--; render(); await sleep((op.sp==='slow'?260:45)/op.f); }
     }else if(op.t==='left'){
-      for(let i=0;i<op.n;i++){ if(id!==run) return; cur--; render(); await sleep(150); }
+      for(let i=0;i<op.n;i++){ if(id!==run) return; cur--; render(); await sleep(150/op.f); }
     }else if(op.t==='end'){
-      while(cur<doc.length){ if(id!==run) return; cur++; render(); await sleep(70); }
+      while(cur<doc.length){ if(id!==run) return; cur++; render(); await sleep(70/op.f); }
     }else if(op.t==='sel'){
       busy=false; selA=doc.length-op.n; render(); await sleep(900); if(id!==run) return;
       doc=doc.slice(0,selA); cur=doc.length; selA=-1; render();
