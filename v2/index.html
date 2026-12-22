@@ -35,7 +35,8 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 .dicon svg{display:block;margin:0 auto 4px}
 .win{transition:opacity .16s,transform .16s}
 .win.closed{opacity:0;transform:scale(.96);pointer-events:none}
-.wbtn.x{cursor:default}
+.wbtn{cursor:default}
+.wbtn.no:hover{background:#e2e2e2}
 .wbtn.x:hover{background:#c42b1c}
 .wbtn.x:hover path{stroke:#fff}
 </style>
@@ -62,7 +63,14 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 .title .name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbtn{width:44px;height:36px;display:grid;place-items:center;color:#333}
 .menu{display:flex;gap:2px;height:30px;align-items:center;padding:0 6px;background:#fff;border-bottom:1px solid var(--line);font-size:13px;color:#222;overflow-x:auto;white-space:nowrap}
-.menu span{padding:3px 9px;border-radius:4px}
+.menu button{flex:none;height:26px;padding:0 9px;border:0;border-radius:4px;background:transparent;color:inherit;font-size:13px;cursor:default}
+.menu button:hover,.menu button[aria-expanded=true]{background:#e9e9e9}
+.drop{position:absolute;z-index:3;min-width:236px;padding:4px;background:#fbfbfb;border:1px solid #cfcfcf;border-radius:7px;box-shadow:0 8px 22px rgba(0,0,0,.18);font-size:13px;color:#222}
+.drop[hidden]{display:none}
+.drop button{display:flex;justify-content:space-between;gap:28px;width:100%;min-height:32px;align-items:center;padding:0 12px;border:0;border-radius:4px;background:transparent;color:inherit;font-size:13px;text-align:left;white-space:nowrap;cursor:default}
+.drop button:hover,.drop button:focus-visible{background:#e9e9e9;outline:none}
+.drop kbd{font:inherit;font-size:12px;color:#777}
+.drop hr{margin:4px 0;border:0;border-top:1px solid #e3e3e3}
 </style>
 <style>
 .gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:var(--desk)}
@@ -96,11 +104,12 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
   <div class="title">
     <svg class="ico" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h9l3 3v11H1z" fill="#fff" stroke="#6b7a8c"/><path d="M3.5 6h7M3.5 8.5h7M3.5 11h5" stroke="#8aa0b8"/></svg>
     <span class="name" id="tname">*卒業生へ.txt - メモ帳</span>
-    <span class="wbtn" aria-hidden="true"><svg width="10" height="10"><path d="M0 5h10" stroke="#333"/></svg></span>
-    <span class="wbtn" aria-hidden="true"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#333"/></svg></span>
+    <span class="wbtn no"><svg width="10" height="10" aria-hidden="true"><path d="M0 5h10" stroke="#333"/></svg></span>
+    <span class="wbtn no"><svg width="10" height="10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#333"/></svg></span>
     <span class="wbtn x" id="xbtn" role="button" aria-label="閉じる"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="#333"/></svg></span>
   </div>
-  <div class="menu" aria-hidden="true"><span>ファイル</span><span>編集</span><span>書式</span><span>表示</span><span>ヘルプ</span></div>
+  <div class="menu" id="menu"></div>
+  <div class="drop" id="drop" role="menu" hidden></div>
 
 <style>
 .edit{flex:1;overflow:auto;padding:14px 16px 24px;font:17px/1.85 "BIZ UDGothic","MS Gothic",monospace;color:var(--ink)}
@@ -197,8 +206,45 @@ function finish(){
 }
 btn.addEventListener('click',()=>{ if(done) play(); else finish(); });
 const win=document.getElementById('win'), desk=document.getElementById('desk');
-document.getElementById('xbtn').addEventListener('click',()=>{ run++; win.classList.add('closed'); desk.classList.add('open'); desk.scrollTop=0; });
+document.getElementById('xbtn').addEventListener('click',()=>{ closeMenu(); run++; win.classList.add('closed'); desk.classList.add('open'); desk.scrollTop=0; });
 document.getElementById('dicon').addEventListener('click',()=>{ desk.classList.remove('open'); win.classList.remove('closed'); play(); });
+/* 見た目だけのメニュー。選んでも閉じるだけ */
+const MENUS={
+ 'ファイル':[['新規','Ctrl+N'],['新しいウィンドウ','Ctrl+Shift+N'],['開く...','Ctrl+O'],['上書き保存','Ctrl+S'],['名前を付けて保存...','Ctrl+Shift+S'],0,['ページ設定...',''],['印刷...','Ctrl+P']],
+ '編集':[['元に戻す','Ctrl+Z'],0,['切り取り','Ctrl+X'],['コピー','Ctrl+C'],['貼り付け','Ctrl+V'],['削除','Del'],0,['検索...','Ctrl+F'],['置換...','Ctrl+H'],['行へ移動...','Ctrl+G'],0,['すべて選択','Ctrl+A'],['日付と時刻','F5']],
+ '書式':[['✓ 右端で折り返す',''],['フォント...','']],
+ '表示':[['拡大','Ctrl+プラス'],['縮小','Ctrl+マイナス'],['既定の倍率に戻す','Ctrl+0'],0,['✓ ステータス バー','']],
+ 'ヘルプ':[['ヘルプの表示',''],['フィードバックの送信',''],0,['バージョン情報','']]
+};
+const menuEl=document.getElementById('menu'), drop=document.getElementById('drop');
+let openBtn=null, hoverAt=0;
+function closeMenu(){ drop.hidden=true; if(openBtn) openBtn.setAttribute('aria-expanded','false'); openBtn=null; }
+function openMenu(b){
+  closeMenu(); openBtn=b; b.setAttribute('aria-expanded','true');
+  drop.innerHTML=MENUS[b.textContent].map(m=>m?`<button type="button" role="menuitem"><span>${m[0]}</span><kbd>${m[1]}</kbd></button>`:'<hr>').join('');
+  drop.hidden=false;
+  const w=win.getBoundingClientRect(), r=b.getBoundingClientRect();
+  drop.style.left=Math.max(4,Math.min(r.left-w.left, win.clientWidth-drop.offsetWidth-4))+'px';
+  drop.style.top=(r.bottom-w.top+2)+'px';
+}
+for(const name of Object.keys(MENUS)){
+  const b=document.createElement('button'); b.type='button'; b.textContent=name;
+  b.setAttribute('aria-haspopup','menu'); b.setAttribute('aria-expanded','false');
+  b.addEventListener('click',()=>{ if(openBtn===b&&performance.now()-hoverAt>500) closeMenu(); else openMenu(b); });
+  b.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse'&&openBtn&&openBtn!==b){ openMenu(b); hoverAt=performance.now(); } });
+  menuEl.append(b);
+}
+drop.addEventListener('click',e=>{ if(e.target.closest('button')) closeMenu(); });
+document.addEventListener('pointerdown',e=>{ if(openBtn&&!e.target.closest('#menu,#drop')) closeMenu(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(); });
+
+/* － と □ は実行できない：窓が揺れ、タイトルバーが点滅する */
+function refuse(){
+  if(!reduce) win.animate([0,-9,9,-7,7,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:380,easing:'ease-out'});
+  win.querySelector('.title').animate([{background:'#f3f3f3'},{background:'#cfcfcf'},{background:'#f3f3f3'},{background:'#cfcfcf'},{background:'#f3f3f3'}],{duration:380});
+}
+document.querySelectorAll('.wbtn.no').forEach(b=>b.addEventListener('click',refuse));
+
 const gate=document.getElementById('gate'), gin=document.getElementById('gin'), code=document.getElementById('code');
 const slots=[...code.querySelectorAll('span')];
 let composing=false;
