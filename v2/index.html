@@ -69,23 +69,25 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 .gate.gone{display:none}
 .dlg{width:min(380px,100%);background:#fff;border:1px solid #c4c4c4;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.18);overflow:hidden}
 .dlg .title{border-bottom:1px solid var(--line)}
-.dlg form{padding:20px 20px 18px}
-.dlg p{margin:0 0 14px;font-size:14px;color:#222}
-.dlg input{width:100%;height:40px;padding:0 10px;border:1px solid #8a8a8a;border-bottom-width:2px;border-radius:4px;font:16px "BIZ UDGothic",system-ui,sans-serif;outline:none}
-.dlg input:focus{border-bottom-color:#0067c0}
-.dlg .err{min-height:1.5em;margin:8px 0 0;font-size:13px;color:#c42b1c}
-.dlg .row{display:flex;justify-content:flex-end;margin-top:10px}
-.dlg button{min-width:96px;height:36px;border:1px solid #005fb8;border-radius:4px;background:#0067c0;color:#fff;font-size:14px}
+.dlg form{padding:26px 20px 30px;text-align:center}
+.dlg p{margin:0 0 22px;font-size:15px;color:#222}
+.code{position:relative;display:inline-flex;gap:14px}
+.code span{width:44px;height:52px;display:grid;place-items:end center;padding-bottom:6px;border-bottom:2px solid #8a8a8a;font:24px/1 "BIZ UDGothic",system-ui,sans-serif;color:#1a1a1a;transition:border-color .15s}
+.code.focus span.cur{border-bottom-color:#0067c0}
+.code input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;color:transparent;background:transparent;caret-color:transparent}
+.code.ng{animation:ng .35s}
+@keyframes ng{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 .win.wait{visibility:hidden}
 </style>
 <div class="gate" id="gate">
   <div class="dlg" role="dialog" aria-labelledby="gt">
     <div class="title"><span class="name" id="gt">卒業生へ.txt</span></div>
     <form id="gform" autocomplete="off">
-      <p>このファイルを開くには、あいことばを入力してください。</p>
-      <input id="gin" type="text" inputmode="text" autocapitalize="off" spellcheck="false" aria-label="あいことば">
-      <p class="err" id="gerr" aria-live="polite"></p>
-      <div class="row"><button type="submit">OK</button></div>
+      <p>あいことばを入力</p>
+      <div class="code" id="code">
+        <span></span><span></span><span></span><span></span>
+        <input id="gin" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="あいことば（4文字）">
+      </div>
     </form>
   </div>
 </div>
@@ -197,17 +199,33 @@ btn.addEventListener('click',()=>{ if(done) play(); else finish(); });
 const win=document.getElementById('win'), desk=document.getElementById('desk');
 document.getElementById('xbtn').addEventListener('click',()=>{ run++; win.classList.add('closed'); desk.classList.add('open'); desk.scrollTop=0; });
 document.getElementById('dicon').addEventListener('click',()=>{ desk.classList.remove('open'); win.classList.remove('closed'); play(); });
-const gate=document.getElementById('gate'), gin=document.getElementById('gin'), gerr=document.getElementById('gerr');
-document.getElementById('gform').addEventListener('submit',e=>{
-  e.preventDefault();
-  if(gin.value.trim().normalize('NFKC')==='あおまつ'){
-    gate.classList.add('gone'); win.classList.remove('wait');
+const gate=document.getElementById('gate'), gin=document.getElementById('gin'), code=document.getElementById('code');
+const slots=[...code.querySelectorAll('span')];
+let composing=false;
+const norm=v=>v.normalize('NFKC').replace(/\s/g,'').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function paint(){
+  const chars=[...gin.value.replace(/\s/g,'')].slice(0,4);
+  slots.forEach((el,i)=>{ el.textContent=chars[i]||''; el.classList.toggle('cur', i===Math.min(chars.length,3)); });
+}
+function check(){
+  if(composing) return;
+  const v=norm(gin.value);
+  if([...v].length<4) return;
+  if(v==='あおまつ'){
+    gin.blur(); gate.classList.add('gone'); win.classList.remove('wait');
     setTimeout(play,400);
   }else{
-    gerr.textContent='あいことばが違います。'; gin.select();
+    code.classList.remove('ng'); void code.offsetWidth; code.classList.add('ng');
+    setTimeout(()=>{ gin.value=''; paint(); },350);
   }
-});
-gin.addEventListener('input',()=>{ gerr.textContent=''; });
+}
+gin.addEventListener('input',()=>{ paint(); check(); });
+gin.addEventListener('compositionstart',()=>{ composing=true; });
+gin.addEventListener('compositionend',()=>{ composing=false; paint(); check(); });
+gin.addEventListener('focus',()=>{ code.classList.add('focus'); paint(); });
+gin.addEventListener('blur',()=>code.classList.remove('focus'));
+document.getElementById('gform').addEventListener('submit',e=>{ e.preventDefault(); check(); });
+gin.focus(); paint();
 }
 </script>
 </body>
