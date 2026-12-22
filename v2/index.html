@@ -129,7 +129,7 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 {
 /* 台本 T:カーソル位置に打つ  W:待つ  B:BackSpace  L:カーソルを左へ  E:文末へ  S:範囲選択して消す  SAVE:保存 */
 const T=(s,sp,f=1)=>({t:'type',s,sp,f}), W=ms=>({t:'wait',ms}), B=(n,sp,f=1)=>({t:'bs',n,sp,f}), L=(n,f=1)=>({t:'left',n,f}), E=(f=1)=>({t:'end',f}), S=n=>({t:'sel',n}), SAVE={t:'save'};
-const SAD = 'この３年間を振り返ると、正直に言って、少しさみしいです。\n四月になって、誰もいないこの教室に来ることを想像すると、';
+const SAD = 'この３年間を振り返ると、正直に言って、少しさみしいです。';
 const script = [
   W(600),
   T('卒業生の皆さんへ\n\n'), W(500),
