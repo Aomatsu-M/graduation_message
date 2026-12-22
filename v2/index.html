@@ -36,6 +36,10 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 .win{transition:opacity .16s,transform .16s}
 .win.closed{opacity:0;transform:scale(.96);pointer-events:none}
 .wbtn{cursor:default}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wbtn.no:active,.menu button:active,.drop button:active{background:#dcdcdc}
+.wbtn.x:active{background:#c42b1c}
+@media(pointer:coarse){.win .title,.win .wbtn{height:44px}.win .menu{height:44px}.win .menu button{height:40px}.win .drop button{min-height:42px}.win .status,.win .sbtn{height:42px}button.wbtn,.menu button,.drop button{cursor:pointer}}
 .wbtn.no:hover{background:#e2e2e2}
 .wbtn.x:hover{background:#c42b1c}
 .wbtn.x:hover path{stroke:#fff}
@@ -61,7 +65,7 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
 .title{display:flex;align-items:center;height:36px;background:var(--chrome);border-bottom:1px solid var(--line);padding-left:12px;font-size:12.5px;color:#222}
 .title .ico{width:14px;height:16px;margin-right:9px;flex:none}
 .title .name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wbtn{width:44px;height:36px;display:grid;place-items:center;color:#333}
+.wbtn{flex:none;padding:0;border:0;background:transparent;width:44px;height:36px;display:grid;place-items:center;color:#333}
 .menu{display:flex;gap:2px;height:30px;align-items:center;padding:0 6px;background:#fff;border-bottom:1px solid var(--line);font-size:13px;color:#222;overflow-x:auto;white-space:nowrap}
 .menu button{flex:none;height:26px;padding:0 9px;border:0;border-radius:4px;background:transparent;color:inherit;font-size:13px;cursor:default}
 .menu button:hover,.menu button[aria-expanded=true]{background:#e9e9e9}
@@ -104,9 +108,9 @@ button:focus-visible{outline:2px solid #0067c0;outline-offset:2px}
   <div class="title">
     <svg class="ico" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h9l3 3v11H1z" fill="#fff" stroke="#6b7a8c"/><path d="M3.5 6h7M3.5 8.5h7M3.5 11h5" stroke="#8aa0b8"/></svg>
     <span class="name" id="tname">*卒業生へ.txt - メモ帳</span>
-    <span class="wbtn no"><svg width="10" height="10" aria-hidden="true"><path d="M0 5h10" stroke="#333"/></svg></span>
-    <span class="wbtn no"><svg width="10" height="10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#333"/></svg></span>
-    <span class="wbtn x" id="xbtn" role="button" aria-label="閉じる"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="#333"/></svg></span>
+    <button class="wbtn no" type="button" tabindex="-1"><svg width="10" height="10" aria-hidden="true"><path d="M0 5h10" stroke="#333"/></svg></button>
+    <button class="wbtn no" type="button" tabindex="-1"><svg width="10" height="10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#333"/></svg></button>
+    <button class="wbtn x" id="xbtn" type="button" aria-label="閉じる"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="#333"/></svg></button>
   </div>
   <div class="menu" id="menu"></div>
   <div class="drop" id="drop" role="menu" hidden></div>
@@ -247,18 +251,22 @@ document.querySelectorAll('.wbtn.no').forEach(b=>b.addEventListener('click',refu
 
 const gate=document.getElementById('gate'), gin=document.getElementById('gin'), code=document.getElementById('code');
 const slots=[...code.querySelectorAll('span')];
-let composing=false;
+let composing=false, passed=false;
 const norm=v=>v.normalize('NFKC').replace(/\s/g,'').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 function paint(){
   const chars=[...gin.value.replace(/\s/g,'')].slice(0,4);
   slots.forEach((el,i)=>{ el.textContent=chars[i]||''; el.classList.toggle('cur', i===Math.min(chars.length,3)); });
 }
+/* スマホのキーボードが閉じた後、画面の位置ずれを戻す（ずれるとタップ位置も狂う） */
+function settle(){ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; }
+if(window.visualViewport) visualViewport.addEventListener('resize',()=>{ if(passed) settle(); });
 function check(){
-  if(composing) return;
   const v=norm(gin.value);
+  if(passed||(composing&&v!=='あおまつ')) return;
   if([...v].length<4) return;
   if(v==='あおまつ'){
-    gin.blur(); gate.classList.add('gone'); win.classList.remove('wait');
+    passed=true; gin.blur(); gate.classList.add('gone'); win.classList.remove('wait');
+    settle(); setTimeout(settle,300); setTimeout(settle,800);
     setTimeout(play,400);
   }else{
     code.classList.remove('ng'); void code.offsetWidth; code.classList.add('ng');
